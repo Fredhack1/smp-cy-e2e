@@ -1,8 +1,8 @@
-# Projet E2E Cypress - AfricX Preview
+# Projet E2E Cypress - @fric SmartPay
 
 Projet de tests end-to-end automatisés avec [Cypress](https://www.cypress.io/) pour l'environnement de développement :
 
-- **Base URL** : https://africx-preview.afric.group
+- **Base URL** : https://africx-test.afric.group
 - **Route de connexion** : `/auth/login`
 - **Identifiants de test** : `cypress/fixtures/accounts.json` (personas) + secrets dans `cypress.env.json` → `PWD_INDIVIDUEL` (fichier ignoré par Git)
 - **Commande de connexion** : `cy.loginAs('persona')`, avec repli sur `cy.login()` (`cypress/support/commands.js`)
