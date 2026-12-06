@@ -1,0 +1,93 @@
+{
+  "_comment": "Périmètre actif : profil individuel uniquement. Un seul identifiant pour le compte de paiement ET le compte bancaire ; 2FA désactivée. Les mots de passe restent dans cypress.env.json (ignoré par Git).",
+  "_source": "Fourni par le métier le 29/11/2026",
+  "defaultPersona": "individuel",
+  "personas": {
+    "individuel": {
+      "role": "client",
+      "accountType": "payment",
+      "holder": "individual",
+      "login": "+237688888881",
+      "loginAlt": "lesline.youassi+88@afric.group",
+      "passwordEnvVar": "PWD_INDIVIDUEL",
+      "totpEnvVar": null,
+      "authMode": "simple",
+      "company": null,
+      "agencies": [],
+      "accounts": [
+        { "type": "payment", "holder": "individual" },
+        { "type": "bank", "holder": "individual" }
+      ],
+      "initialBalance": null,
+      "dailyLimit": null,
+      "knownLocked": false,
+      "expectedProfile": {
+        "firstName": "LAURA",
+        "lastName": "LOPEZ",
+        "phoneDisplay": "+237 688 88 88 81",
+        "email": "lesline.youassi+88@afric.group"
+      },
+      "notes": "Compte de paiement individuel et compte bancaire individuel partagent le même login. Connexion simple, sans double authentification. Les données d'affichage du profil sont relevées sur l'environnement de test (29/11/2026)."
+    },
+    "individuelEmail": {
+      "role": "client",
+      "accountType": "payment",
+      "holder": "individual",
+      "login": "lesline.youassi+88@afric.group",
+      "passwordEnvVar": "PWD_INDIVIDUEL",
+      "totpEnvVar": null,
+      "authMode": "simple",
+      "company": null,
+      "agencies": [],
+      "initialBalance": null,
+      "dailyLimit": null,
+      "knownLocked": false,
+      "notes": "Identifiant e-mail de repli du même compte individuel (AUTH-02)."
+    },
+    "individuel2FA": {
+      "role": "client",
+      "accountType": "payment",
+      "holder": "individual",
+      "login": "+237657042257",
+      "passwordEnvVar": "PWD_INDIVIDUEL",
+      "totpEnvVar": "TOTP_INDIVIDUEL_2FA",
+      "authMode": "2fa",
+      "company": null,
+      "agencies": [],
+      "initialBalance": null,
+      "dailyLimit": null,
+      "knownLocked": false,
+      "notes": "Compte individuel avec 2FA (fourni le 04/12/2026). Mot de passe identique à PWD_INDIVIDUEL. Le secret/code 2FA doit être fourni (TOTP secret ou mode SMS) avant d'automatiser AUTH-03/06/08."
+    }
+  },
+  "testData": {
+    "beneficiaries": {
+      "afrimoney": ["+2376XXXXXXXX", "+2376XXXXXXXX"],
+      "mobileMoney": ["+2376XXXXXXXX", "+2376XXXXXXXX"],
+      "bank": [{ "iban": "A REMPLIR", "bank": "A REMPLIR", "holder": "A REMPLIR" }]
+    },
+    "mobileMoneyTestNumbers": {
+      "orangeMoney": { "number": "+2376XXXXXXXX", "balance": null },
+      "momo": { "number": "+2376XXXXXXXX", "balance": null }
+    },
+    "agents": {
+      "withdrawalAgentNumber": null,
+      "withdrawalAgentCode": null
+    },
+    "wallet": { "accountRef": null },
+    "fleet": { "accountRef": null },
+    "kycDocuments": {
+      "idCardFront": "chemin/vers/cni-recto.jpg",
+      "idCardBack": "chemin/vers/cni-verso.jpg",
+      "selfie": "chemin/vers/selfie.jpg",
+      "proofOfAddress": "chemin/vers/justificatif.pdf"
+    },
+    "companyEnrollment": {
+      "legalName": null,
+      "niu": null,
+      "rccm": null,
+      "legalRepresentativePhone": null,
+      "existingLegalRepresentativePhone": null
+    }
+  }
+}

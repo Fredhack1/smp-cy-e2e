@@ -1,0 +1,46 @@
+{
+  "_comment": "Modèle à copier en oracles.json puis à compléter. Sans ces règles, les tests ne peuvent asserter que l'affichage, pas les montants. Voir plan de tests §6.D.",
+  "currency": {
+    "code": "XAF",
+    "display": "FCFA",
+    "decimals": 0,
+    "groupSeparator": " ",
+    "rounding": "A CONFIRMER (arrondi au franc ?)"
+  },
+  "fees": {
+    "_format": "Une entrée par type d'opération, avec des paliers de montant.",
+    "sendAfrimoney": {
+      "tiers": [
+        { "min": 0, "max": 5000, "fee": null },
+        { "min": 5001, "max": 50000, "fee": null },
+        { "min": 50001, "max": null, "fee": null }
+      ]
+    },
+    "sendMobileMoney": { "tiers": [{ "min": 0, "max": null, "fee": null }] },
+    "withdrawal": { "tiers": [{ "min": 0, "max": null, "fee": null }] },
+    "recharge": { "tiers": [{ "min": 0, "max": null, "fee": null }] },
+    "institutionalPayment": { "tiers": [{ "min": 0, "max": null, "fee": null }] },
+    "collection": { "formula": "A CONFIRMER (commission collecte)" },
+    "depositToBank": { "allowed": false, "expectedMessage": "A CONFIRMER (action interdite selon la RN)" }
+  },
+  "limits": {
+    "perTransaction": null,
+    "daily": null,
+    "resetTime": "A CONFIRMER (minuit local ?)",
+    "exceededMessage": "A CONFIRMER (message exact attendu)"
+  },
+  "statuses": {
+    "_comment": "Statuts de transaction à asserter, libellés exacts affichés dans l'UI.",
+    "pending": "A CONFIRMER",
+    "success": "A CONFIRMER",
+    "failed": "A CONFIRMER",
+    "available": "A CONFIRMER (mise à disposition)"
+  },
+  "quickActionsVisibility": {
+    "addBankAccount": {
+      "paymentAccount": "visible",
+      "bankAccount": "absent",
+      "_reference": "Anomalie UX signalée dans la release note : ne doit être disponible que pour les comptes de paiement."
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "_doc": "Registre de sélecteurs. Accès via s('login.emailInput') dans les page objects. Une valeur null signifie 'sélecteur non confirmé sur l'application' : s() lève alors une erreur explicite plutôt que de laisser un test passer à tort. Les clés de _pending documentent ce qu'il reste à relever (bloc E du plan).",
+  "login": {
+    "form": "form.login-form",
+    "emailTab": "[role=\"tab\"]",
+    "emailInput": "#login-form-email",
+    "phoneInput": "#login-form-phoneNumber",
+    "phoneCountry": ".afric-phone-input-country",
+    "passwordInput": "#login-form-password",
+    "submitButton": "button[type=\"submit\"]",
+    "otpForm": "form.otp-form",
+    "otpInputs": "input.afric-otp-input-box",
+    "otpSubmit": "form.otp-form button[type=\"submit\"]",
+    "otpCountdown": "[data-testid=\"totp-countdown\"]",
+    "otpCancel": "[data-testid=\"login-link\"]",
+    "otpRecoverLink": "a.otp-resend-link"
+  },
+  "app": {
+    "body": "body",
+    "authenticatedShell": "app-dashboard-layout"
+  },
+  "dashboard": {
+    "sidebar": ".afric-dashboard-layout-sidebar",
+    "balance": "app-dashboard-balance-row",
+    "balanceMasked": ".balance-masked",
+    "balanceToggle": "afric-icon.eye-icon",
+    "transactions": "app-dashboard-transactions",
+    "transactionRow": ".afric-transaction-card-row",
+    "quickActions": "app-dashboard-quick-actions",
+    "quickActionButton": "button.qa-btn",
+    "logoutButton": "button.afric-sidebar-item-row",
+    "profileLink": "a[href=\"/dashboard/profile\"].avatar"
+  },
+  "language": {
+    "toggle": "[data-testid='language-toggler-toggle-btn']",
+    "optionEnglish": "[data-testid='language-toggler-language-English-btn']",
+    "optionFrench": "[data-testid='language-toggler-language-Français-btn']"
+  },
+  "notifications": {
+    "bell": "[data-testid='notifications-bell']"
+  },
+  "profile": {
+    "editButton": "[data-testid='profile-edit']",
+    "cancelButton": "[data-testid='profile-cancel']",
+    "saveButton": "[data-testid='profile-save']",
+    "avatarInput": "input.avatar-input",
+    "tabs": "button.afric-tabs-tab",
+    "twoFactorSwitch": "input[role=\"switch\"][aria-label=\"Vérification 2FA\"]",
+    "choiceLabel": ".afric-choice-label",
+    "twoFaDialog": "[role=\"dialog\"]",
+    "twoFaStatus": ".two-fa-status",
+    "twoFaOtpInputs": "[role=\"dialog\"] input.afric-otp-input-box",
+    "twoFaSubmit": "[data-testid=\"two-fa-submit\"]",
+    "twoFaCancel": "[data-testid=\"two-fa-cancel\"]",
+    "twoFaCopy": "[data-testid=\"two-fa-copy\"]"
+  },
+  "navigation": {
+    "sidebarItem": "a.afric-sidebar-item-row",
+    "dashboardLink": "a[href='/dashboard'].afric-sidebar-item-row",
+    "documentsLink": "a[href='/dashboard/verification']",
+    "privacyLink": "[data-testid='dashboard-layout-legal-policy-link']"
+  },
+  "verification": {
+    "statusTabs": ".afric-segment-label",
+    "sectionTabs": ".afric-tabs-tab"
+  },
+  "_pending": {
+    "dashboard.balanceOracle": "Montant exact du solde : l'oracle bloc D n'est pas fourni. Les specs V2 vérifient le format XAF et le masquage, pas une valeur chiffrée.",
+    "profile.saveOracle": "Sauvegarde effective (photo/identité/téléphone) : nécessite un compte dédié et des données de restauration.",
+    "navigation.privacyTarget": "Cible exacte du lien 'Politique de confidentialité' (nouvel onglet ou route) à confirmer.",
+    "beneficiaries.list": "Page /dashboard/beneficiaries. V3.",
+    "transfer.form": "Formulaires /dashboard/send-money/*. V4."
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "_comment": "Modèle à copier en accounts.json puis à compléter. Aucun secret ici : les mots de passe et secrets TOTP vont dans cypress.env.json (local) ou dans les secrets CI, référencés par le nom de variable indiqué.",
+  "_usage": "Chaque persona correspond à un rôle de la release note SmartPay Web v2. Voir docs: plan de tests §6.B.",
+  "personas": {
+    "individuel": {
+      "role": "client",
+      "accountType": "payment",
+      "holder": "individual",
+      "login": "+2376XXXXXXXX",
+      "passwordEnvVar": "PWD_INDIVIDUEL",
+      "totpEnvVar": null,
+      "company": null,
+      "agencies": [],
+      "initialBalance": null,
+      "dailyLimit": null,
+      "knownLocked": false,
+      "notes": "Compte de paiement individuel : dashboard, transferts, bénéficiaires."
+    },
+    "individuel2FA": {
+      "role": "client",
+      "accountType": "payment",
+      "holder": "individual",
+      "login": "+2376XXXXXXXX",
+      "passwordEnvVar": "PWD_INDIVIDUEL",
+      "totpEnvVar": "TOTP_INDIVIDUEL_2FA",
+      "authMode": "2fa",
+      "company": null,
+      "agencies": [],
+      "initialBalance": null,
+      "dailyLimit": null,
+      "knownLocked": false,
+      "notes": "Compte dédié à la connexion 2FA (TOTP). Même mot de passe que l'individuel ; secret base32 dans cypress.env.json."
+    },
+    "entreprise": {
+      "role": "client",
+      "accountType": "payment",
+      "holder": "company",
+      "login": "+2376XXXXXXXX",
+      "passwordEnvVar": "PWD_ENTREPRISE",
+      "totpEnvVar": null,
+      "company": "RAISON SOCIALE A REMPLIR",
+      "agencies": ["AGENCE 1 A REMPLIR", "AGENCE 2 A REMPLIR"],
+      "initialBalance": null,
+      "dailyLimit": null,
+      "knownLocked": false,
+      "notes": "Doit avoir >= 2 agences associées pour tester la bascule entreprise/agence."
+    },
+    "bancaire": {
+      "role": "client",
+      "accountType": "bank",
+      "holder": "company",
+      "login": "+2376XXXXXXXX",
+      "passwordEnvVar": "PWD_BANCAIRE",
+      "totpEnvVar": null,
+      "company": null,
+      "agencies": [],
+      "initialBalance": null,
+      "dailyLimit": null,
+      "knownLocked": false,
+      "notes": "Compte bancaire : l'action 'Ajouter un compte bancaire' doit être ABSENTE (anomalie UX signalée dans la RN)."
+    },
+    "agentSimple": {
+      "role": "agent",
+      "accountType": "agent",
+      "holder": "individual",
+      "login": "+2376XXXXXXXX",
+      "passwordEnvVar": "PWD_AGENT_SIMPLE",
+      "totpEnvVar": null,
+      "company": null,
+      "agencies": ["AGENCE A REMPLIR"],
+      "counter": null,
+      "initialBalance": null,
+      "dailyLimit": null,
+      "knownLocked": false,
+      "notes": "Dépôt P2P, collecte journalière, UBA, QR, relevé."
+    },
+    "agentGuichet": {
+      "role": "agent",
+      "accountType": "counter",
+      "holder": "individual",
+      "login": "+2376XXXXXXXX",
+      "passwordEnvVar": "PWD_AGENT_GUICHET",
+      "totpEnvVar": null,
+      "company": null,
+      "agencies": ["AGENCE A REMPLIR"],
+      "counter": "GUICHET A REMPLIR",
+      "initialBalance": null,
+      "dailyLimit": null,
+      "knownLocked": false,
+      "notes": "Retrait sécurisé, code de retrait, réception des fonds collectés. Caisse doit être approvisionnée."
+    },
+    "agentAccueil": {
+      "role": "agent",
+      "accountType": "reception",
+      "holder": "individual",
+      "login": "+2376XXXXXXXX",
+      "passwordEnvVar": "PWD_AGENT_ACCUEIL",
+      "totpEnvVar": null,
+      "company": null,
+      "agencies": ["AGENCE A REMPLIR"],
+      "counter": null,
+      "initialBalance": null,
+      "dailyLimit": null,
+      "knownLocked": false,
+      "notes": "Création de tickets et gestion de file d'attente : la file doit être vide au départ."
+    },
+    "admin": {
+      "role": "admin",
+      "accountType": "admin",
+      "holder": "company",
+      "login": "+2376XXXXXXXX",
+      "passwordEnvVar": "PWD_ADMIN",
+      "totpEnvVar": "TOTP_ADMIN",
+      "company": null,
+      "agencies": [],
+      "initialBalance": null,
+      "dailyLimit": null,
+      "knownLocked": false,
+      "notes": "Souhaitable. Activation 2FA côté admin = KO dans la RN."
+    }
+  },
+  "testData": {
+    "beneficiaries": {
+      "afrimoney": ["+2376XXXXXXXX", "+2376XXXXXXXX"],
+      "mobileMoney": ["+2376XXXXXXXX", "+2376XXXXXXXX"],
+      "bank": [{ "iban": "A REMPLIR", "bank": "A REMPLIR", "holder": "A REMPLIR" }]
+    },
+    "mobileMoneyTestNumbers": {
+      "orangeMoney": { "number": "+2376XXXXXXXX", "balance": null },
+      "momo": { "number": "+2376XXXXXXXX", "balance": null }
+    },
+    "agents": {
+      "withdrawalAgentNumber": null,
+      "withdrawalAgentCode": null
+    },
+    "wallet": { "accountRef": null },
+    "fleet": { "accountRef": null },
+    "kycDocuments": {
+      "idCardFront": "chemin/vers/cni-recto.jpg",
+      "idCardBack": "chemin/vers/cni-verso.jpg",
+      "selfie": "chemin/vers/selfie.jpg",
+      "proofOfAddress": "chemin/vers/justificatif.pdf"
+    },
+    "companyEnrollment": {
+      "legalName": "A REMPLIR",
+      "niu": "A REMPLIR",
+      "rccm": "A REMPLIR",
+      "legalRepresentativePhone": "+2376XXXXXXXX",
+      "existingLegalRepresentativePhone": "+2376XXXXXXXX"
+    }
+  }
+}

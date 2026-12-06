@@ -1,0 +1,69 @@
+{
+  "_comment": "Modèle à copier en institutional.json puis à compléter. Un cas de test est généré par entrée : les 7 guichets sont validés dans la release note SmartPay Web v2 §6.",
+  "_expectedReceiptLabel": "Libellé exact attendu sur le reçu, à faire confirmer par le métier.",
+  "gateways": [
+    {
+      "code": "DGI_IMPOTS",
+      "label": "DGI IMPOTS",
+      "taxpayerId": "A REMPLIR",
+      "taxType": "A REMPLIR",
+      "amount": 1000,
+      "expectedFees": null,
+      "expectedReceiptLabel": "A REMPLIR"
+    },
+    {
+      "code": "MINESEC",
+      "label": "MINESEC",
+      "taxpayerId": "A REMPLIR",
+      "taxType": "A REMPLIR",
+      "amount": 1000,
+      "expectedFees": null,
+      "expectedReceiptLabel": "A REMPLIR"
+    },
+    {
+      "code": "GUICHET_UNIQUE",
+      "label": "GUICHET UNIQUE",
+      "taxpayerId": "A REMPLIR",
+      "taxType": "A REMPLIR",
+      "amount": 1000,
+      "expectedFees": null,
+      "expectedReceiptLabel": "A REMPLIR"
+    },
+    {
+      "code": "OBC",
+      "label": "OBC",
+      "taxpayerId": "A REMPLIR",
+      "taxType": "A REMPLIR",
+      "amount": 1000,
+      "expectedFees": null,
+      "expectedReceiptLabel": "A REMPLIR"
+    },
+    {
+      "code": "CNPS",
+      "label": "CNPS",
+      "taxpayerId": "A REMPLIR",
+      "taxType": "A REMPLIR",
+      "amount": 1000,
+      "expectedFees": null,
+      "expectedReceiptLabel": "A REMPLIR"
+    },
+    {
+      "code": "TRESOR_FISCAL",
+      "label": "TRESOR FISCAL",
+      "taxpayerId": "A REMPLIR",
+      "taxType": "A REMPLIR",
+      "amount": 1000,
+      "expectedFees": null,
+      "expectedReceiptLabel": "A REMPLIR"
+    },
+    {
+      "code": "RNF_MINFI",
+      "label": "RNF MINFI",
+      "taxpayerId": "A REMPLIR",
+      "taxType": "A REMPLIR",
+      "amount": 1000,
+      "expectedFees": null,
+      "expectedReceiptLabel": "A REMPLIR"
+    }
+  ]
+}
