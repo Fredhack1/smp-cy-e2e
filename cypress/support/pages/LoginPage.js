@@ -103,7 +103,10 @@ export default class LoginPage extends BasePage {
 
   /** Attend un résultat concluant : redirection, ou message d'erreur explicite. */
   awaitOutcome({ totpSecret } = {}) {
-    cy.get(s("app.body"), { timeout: 30000 }).should(($body) => {
+    // La latence de l'API de connexion varie fortement sur l'environnement de
+    // test (4 s à ~40 s observés le 06/12/2026) : délai large pour ne pas
+    // confondre lenteur réseau et échec fonctionnel.
+    cy.get(s("app.body"), { timeout: 120000 }).should(($body) => {
       const text = $body.text();
 
       if (LOCKED_PATTERN.test(text)) {
@@ -137,7 +140,7 @@ export default class LoginPage extends BasePage {
         // Le code est généré au dernier moment pour rester dans la fenêtre de 30 s.
         cy.task("totp", { secret: totpSecret }).then((code) => {
           this.submitOtp(code);
-          cy.location("pathname", { timeout: 30000 }).should("match", /^\/dashboard(\/|$)/);
+          cy.location("pathname", { timeout: 120000 }).should("match", /^\/dashboard(\/|$)/);
         });
       }
     });

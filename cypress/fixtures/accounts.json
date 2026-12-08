@@ -57,7 +57,37 @@
       "initialBalance": null,
       "dailyLimit": null,
       "knownLocked": false,
-      "notes": "Compte individuel avec 2FA (fourni le 04/12/2026). Mot de passe identique à PWD_INDIVIDUEL. Le secret/code 2FA doit être fourni (TOTP secret ou mode SMS) avant d'automatiser AUTH-03/06/08."
+      "notes": "Compte individuel avec 2FA (fourni le 04/12/2026). Mot de passe identique à PWD_INDIVIDUEL. Secret TOTP fourni le 06/12/2026 dans TOTP_INDIVIDUEL_2FA : AUTH-03/06 verts."
+    },
+    "individuel2FASacrifice": {
+      "role": "client",
+      "accountType": "payment",
+      "holder": "individual",
+      "login": "+237652523131",
+      "passwordEnvVar": "PWD_INDIVIDUEL",
+      "totpEnvVar": "TOTP_INDIVIDUEL_2FA_DEACTIVATION",
+      "authMode": "2fa",
+      "company": null,
+      "agencies": [],
+      "initialBalance": null,
+      "dailyLimit": null,
+      "knownLocked": false,
+      "notes": "Compte 2FA sacrifiable fourni le 06/12/2026 pour AUTH-08 (désactivation). Mot de passe = PWD_INDIVIDUEL (confirmé). AUTH-08 vert le 06/12/2026 : le 2FA de ce compte est désormais DÉSACTIVÉ — ré-enrôler et mettre à jour TOTP_INDIVIDUEL_2FA_DEACTIVATION avant de rejouer. Déclarer son login ou son nom dans PERSONA_2FA_DEACTIVATION."
+    },
+    "individuelBloque": {
+      "role": "client",
+      "accountType": "payment",
+      "holder": "individual",
+      "login": "+237658583333",
+      "passwordEnvVar": "PWD_BLOQUE",
+      "totpEnvVar": null,
+      "authMode": "simple",
+      "company": null,
+      "agencies": [],
+      "initialBalance": null,
+      "dailyLimit": null,
+      "knownLocked": true,
+      "notes": "Compte sacrifiable bloqué le 06/12/2026 par épuisement des tentatives. Réponse API attendue : « Vous n'êtes pas actuellement activé. État: BLOCKED, Raison: Vous avez dépassé le nombre maximum de tentatives de connexion pour ce compte.. Contactez le support pour plus de détails (1-833-833-3014). » Le contrôle de blocage précède la validation du mot de passe : AUTH-09 peut donc soumettre un mot de passe quelconque. Ne jamais le débloquer pour rejouer AUTH-09."
     }
   },
   "testData": {

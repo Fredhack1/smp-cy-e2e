@@ -57,13 +57,13 @@ Légende des données : **A** = comptes/secrets, **B** = entités de test, **C**
 |---|---|---|---|---|---|
 | AUTH-01 | Connexion ✅ | `cy.loginAs('individuel')` depuis `/auth/login` (identifiant email) | A, E | URL ≠ `/auth/login`, coquille authentifiée visible | 1 |
 | AUTH-02 | Connexion ✅ | Idem avec identifiant téléphone `+237…` (onglet Téléphone, sélecteur pays) | A, E | Session ouverte ; composant `afric-phone-input` correctement initialisé | 1 |
-| AUTH-03 | Connexion avec 2FA ✅ | Login puis saisie du code TOTP (`totpEnvVar`) | A, F | Accès après code valide ; échec avec code invalide | 1 |
+| AUTH-03 | Connexion avec 2FA ✅ | `cy.loginAs('individuel2FA')` : login + code TOTP généré par `cy.task('totp')` au moment de la saisie | A, F | Accès au dashboard après code valide (✅ 06/12/2026) | 1 |
 | AUTH-04 | Déconnexion ✅ | Menu → Déconnexion | E | Retour `/auth/login`, cookie/session invalidé | 1 |
 | AUTH-05 | Comptes bancaire/paiement, entreprise/individuel ✅ | 4 personas → connexion + contrôle du type de compte affiché | A, E | Type et titulaire cohérents avec la persona | 1 |
-| AUTH-06 | Activation 2FA client ⚠️ UX | Parcours activation depuis le profil | A, F | 2FA activé **et** étapes/libellés conformes à la correction UX attendue | 4 |
+| AUTH-06 | Activation 2FA client ⚠️ UX | Profil → Sécurité : `aria-checked=true`, dialogue 2FA avec statut « Actif » et libellé de désactivation, sans mutation | A, F | Le client voit que le 2FA est actif (✅ 06/12/2026) | 1 |
 | AUTH-07 | Activation 2FA admin ❌ | `it.skip` + ticket | — | En attente de correctif | 4 |
-| AUTH-08 | Désactivation 2FA (sans statut) | À confirmer : parcours + message de confirmation | F | À définir avec le métier | 4 |
-| AUTH-09 | Sécurité (hors RN, risque connu) | Compte bloqué après trop de tentatives | A, F | Message exact attendu ; **ne pas rejouer** sur le compte bloqué | 1 |
+| AUTH-08 | Désactivation 2FA (sans statut) | Profil → Sécurité → dialogue 2FA → code TOTP ; **gated** `RUN_2FA_DEACTIVATION` + `PERSONA_2FA_DEACTIVATION` (compte sacrifiable) | F | Message « L'authentification à deux facteurs a été désactivée. » + switch à l'arrêt (✅ 06/12/2026) | 1 |
+| AUTH-09 | Sécurité (hors RN, risque connu) | Compte sacrifiable déjà bloqué (`PERSONA_BLOQUE`) : aucune session, message `État: BLOCKED` | A, F | Blocage refusé + message support (✅ 06/12/2026) ; **ne jamais débloquer ni rejouer sur un compte partagé** | 1 |
 
 ### 3.2 Tableau de bord (RN §2)
 

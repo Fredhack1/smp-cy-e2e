@@ -10,7 +10,10 @@ module.exports = defineConfig({
     viewportWidth: 1280,
     viewportHeight: 720,
     defaultCommandTimeout: 10000,
-    pageLoadTimeout: 60000,
+    pageLoadTimeout: 180000,
+    // L'environnement de test distant sert un CSS de ~1,6 Mo avec une latence
+    // très variable (17 s à plus de 3 min observés le 06/12/2026). Le délai
+    // étendu évite des échecs de chargement sans rapport avec l'application.
     // Les CDN tiers (polices, FontAwesome, OneSignal) ne doivent pas bloquer
     // l'événement `load` : ils sont hors périmètre fonctionnel des tests.
     blockHosts: [

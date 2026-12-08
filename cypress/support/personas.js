@@ -70,16 +70,20 @@ function loadPersonas(env = {}) {
       if (!persona.login || /X{4,}/.test(persona.login)) {
         warnings.push(`Persona "${name}" : identifiant de connexion non renseigné dans accounts.json.`);
       }
-      if (!persona.passwordEnvVar) {
-        warnings.push(`Persona "${name}" : "passwordEnvVar" manquant dans accounts.json.`);
-      } else if (!env[persona.passwordEnvVar]) {
-        warnings.push(`Persona "${name}" : variable ${persona.passwordEnvVar} absente de cypress.env.json / secrets CI.`);
-      }
-      if (persona.totpEnvVar && !env[persona.totpEnvVar]) {
-        warnings.push(`Persona "${name}" : code 2FA attendu (${persona.totpEnvVar}) mais variable absente.`);
+      if (!persona.knownLocked) {
+        if (!persona.passwordEnvVar) {
+          warnings.push(`Persona "${name}" : "passwordEnvVar" manquant dans accounts.json.`);
+        } else if (!env[persona.passwordEnvVar]) {
+          warnings.push(`Persona "${name}" : variable ${persona.passwordEnvVar} absente de cypress.env.json / secrets CI.`);
+        }
+        if (persona.totpEnvVar && !env[persona.totpEnvVar]) {
+          warnings.push(`Persona "${name}" : code 2FA attendu (${persona.totpEnvVar}) mais variable absente.`);
+        }
       }
       if (persona.knownLocked) {
-        warnings.push(`Persona "${name}" : marquée knownLocked dans accounts.json (à débloquer avant de l'utiliser).`);
+        warnings.push(
+          `Persona "${name}" : compte marqué bloqué (knownLocked) — réservé au scénario AUTH-09, pas aux parcours fonctionnels.`
+        );
       }
     }
   } else {

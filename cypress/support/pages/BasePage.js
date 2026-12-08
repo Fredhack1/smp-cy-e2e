@@ -23,8 +23,8 @@ export default class BasePage {
 
   /** Une session est active : la coquille /dashboard est affichée (et non la page publique "/"). */
   assertAuthenticated() {
-    cy.location("pathname", { timeout: 30000 }).should("match", /^\/dashboard(\/|$)/);
-    cy.get(s("app.authenticatedShell"), { timeout: 30000 }).should("be.visible");
+    cy.location("pathname", { timeout: 120000 }).should("match", /^\/dashboard(\/|$)/);
+    cy.get(s("app.authenticatedShell"), { timeout: 120000 }).should("be.visible");
     cy.get(s("app.body")).should("be.visible");
     cy.get(s("login.form")).should("not.exist");
     return this;

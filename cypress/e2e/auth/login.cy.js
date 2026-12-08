@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 
 import DashboardPage from "../../support/pages/DashboardPage";
+import LoginPage from "../../support/pages/LoginPage";
 import ProfilePage from "../../support/pages/ProfilePage";
 import { s } from "../../support/selectors";
 
@@ -11,6 +12,32 @@ import { s } from "../../support/selectors";
 // est présent dans cypress.env.json ; sinon ils restent explicitement en attente.
 const TOTP_SECRET_KEY = "TOTP_INDIVIDUEL_2FA";
 const DEACTIVATION_FLAG = "RUN_2FA_DEACTIVATION";
+const DEACTIVATION_PERSONA_KEY = "PERSONA_2FA_DEACTIVATION";
+const BLOCKED_PERSONA_KEY = "PERSONA_BLOQUE";
+// Le contrôle de blocage est fait par l'API avant la validation du mot de passe
+// (relevé le 06/12/2026). Ce mot de passe n'est donc pas un secret : il ne sert
+// qu'à soumettre le formulaire du compte sacrifiable déjà bloqué.
+const BLOCKED_ACCOUNT_PASSWORD = "AUTH-09-compte-bloque";
+
+/**
+ * Résout une persona par son nom OU par son identifiant de connexion.
+ * Permet de renseigner indifféremment "individuel2FASacrifice" ou "+237652523131"
+ * dans PERSONA_2FA_DEACTIVATION / PERSONA_BLOQUE.
+ */
+function resolvePersona(config, value) {
+  if (!value) {
+    return null;
+  }
+
+  const personas = (config && config.personas) || {};
+
+  if (personas[value]) {
+    return { name: value, persona: personas[value] };
+  }
+
+  const match = Object.entries(personas).find(([, persona]) => persona.login === value);
+  return match ? { name: match[0], persona: match[1] } : null;
+}
 
 function skipWithoutTotp(testContext) {
   cy.env([TOTP_SECRET_KEY], { log: false }).then((secrets) => {
@@ -52,7 +79,7 @@ describe("Auth — profil individuel", () => {
     cy.location("pathname").should("eq", "/dashboard");
   });
 
-  it("AUTH-06 : activation 2FA client — l'utilisateur voit que le 2FA est actif (UX ⚠️)", function () {
+  it("AUTH-06 : activation 2FA client — l'utilisateur voit que le 2FA est actif", function () {
     skipWithoutTotp(this);
 
     // Compte déjà protégé par 2FA : on vérifie que l'UI l'annonce clairement.
@@ -68,9 +95,6 @@ describe("Auth — profil individuel", () => {
 
     page.openTwoFaDialog();
 
-    // Anomalie RN : « Quand le 2FA est actif, l'utilisateur ne sait pas car le
-    // switch button marque "désactivé" ». Attendu corrigé : le statut affiché
-    // dans le dialogue doit être « Actif », jamais « Inactif ».
     cy.get(s("profile.twoFaStatus"), { timeout: 30000 })
       .should("contain.text", "Actif")
       .and("not.contain.text", "Inactif");
@@ -84,54 +108,108 @@ describe("Auth — profil individuel", () => {
     // Le parcours proposé est bien celui de la désactivation.
     cy.contains(
       s("profile.twoFaDialog"),
-      "pour désactiver la double authentification"
+      "Entrez le code généré par votre application d'authentification pour désactiver la double authentification."
     ).should("exist");
 
     page.cancelTwoFaDialog();
   });
 
   it("AUTH-08 : désactivation 2FA — message de confirmation et switch remis à l'arrêt", function () {
-    cy.env([TOTP_SECRET_KEY, DEACTIVATION_FLAG], { log: false }).then((secrets) => {
-      if (!secrets[TOTP_SECRET_KEY] || secrets[DEACTIVATION_FLAG] !== "true") {
-        cy.log(
-          `Désactivation non exécutée : renseigne ${TOTP_SECRET_KEY} et ${DEACTIVATION_FLAG}="true" ` +
-            "sur un compte 2FA sacrifiable (la désactivation laisse le 2FA inactif)."
-        );
-        this.skip();
+    // La désactivation consomme l'état 2FA : elle est réservée à un compte
+    // sacrifiable déclaré comme persona et activée explicitement par l'opérateur.
+    cy.env(["personas", DEACTIVATION_FLAG, DEACTIVATION_PERSONA_KEY], { log: false }).then(
+      (config) => {
+        const target = resolvePersona(config, config[DEACTIVATION_PERSONA_KEY]);
+
+        if (config[DEACTIVATION_FLAG] !== "true" || !target) {
+          cy.log(
+            `Désactivation non exécutée : renseigne ${DEACTIVATION_FLAG}="true" et ` +
+              `${DEACTIVATION_PERSONA_KEY}="<nom de persona ou login>" (persona 2FA sacrifiable dans accounts.json).`
+          );
+          this.skip();
+          return;
+        }
+
+        cy.env([target.persona.totpEnvVar], { log: false }).then((secrets) => {
+          const secret = secrets[target.persona.totpEnvVar];
+
+          if (!secret) {
+            cy.log(
+              `Désactivation non exécutée : le secret ${target.persona.totpEnvVar} de la persona ` +
+                `"${target.name}" est absent de cypress.env.json.`
+            );
+            this.skip();
+            return;
+          }
+
+          cy.loginAs(target.name);
+
+          const page = new ProfilePage().visit().assertLoaded().tab("Sécurité");
+
+          cy.get(s("profile.twoFactorSwitch"), { timeout: 30000 })
+            .should("exist")
+            .and("have.attr", "aria-checked", "true");
+
+          page.openTwoFaDialog();
+
+          cy.get(s("profile.twoFaStatus")).should("contain.text", "Actif");
+
+          // Le code est généré au moment de la saisie (fenêtre TOTP de 30 s).
+          cy.task("totp", { secret }).then((code) => {
+            page.submitTwoFaCode(code);
+          });
+
+          // Message exact fourni par le bundle i18n de l'application
+          // (DASHBOARD.TWO_FA_SETUP.DISABLE_SUCCESS).
+          cy.contains(
+            s("app.body"),
+            "L'authentification à deux facteurs a été désactivée.",
+            { timeout: 30000 }
+          ).should("be.visible");
+
+          cy.get(s("profile.twoFactorSwitch")).should("have.attr", "aria-checked", "false");
+        });
       }
-    });
-
-    cy.loginAs("individuel2FA");
-
-    const page = new ProfilePage().visit().assertLoaded().tab("Sécurité");
-
-    cy.get(s("profile.twoFactorSwitch"), { timeout: 30000 })
-      .should("exist")
-      .and("have.attr", "aria-checked", "true");
-
-    page.openTwoFaDialog();
-
-    cy.get(s("profile.twoFaStatus")).should("contain.text", "Actif");
-
-    cy.env([TOTP_SECRET_KEY], { log: false }).then((secrets) => {
-      cy.task("totp", { secret: secrets[TOTP_SECRET_KEY] }).then((code) => {
-        page.submitTwoFaCode(code);
-      });
-    });
-
-    // Message exact fourni par le bundle i18n de l'application
-    // (DASHBOARD.TWO_FA_SETUP.DISABLE_SUCCESS).
-    cy.contains(
-      s("app.body"),
-      "L'authentification à deux facteurs a été désactivée.",
-      { timeout: 30000 }
-    ).should("be.visible");
-
-    cy.get(s("profile.twoFactorSwitch")).should("have.attr", "aria-checked", "false");
+    );
   });
 
-  it.skip("AUTH-09 : compte bloqué — à jouer uniquement sur un compte dédié, pas sur la persona de test", () => {
-    // Nécessite un compte sacrifiable déjà bloqué : ne jamais provoquer le
-    // blocage sur les comptes de test partagés.
+  it("AUTH-09 : compte bloqué — accès refusé avec le message de blocage", function () {
+    cy.env(["personas", BLOCKED_PERSONA_KEY], { log: false }).then((config) => {
+      const target = resolvePersona(config, config[BLOCKED_PERSONA_KEY]);
+
+      if (!target) {
+        cy.log(
+          `Scénario non exécuté : renseigne ${BLOCKED_PERSONA_KEY}="<nom de persona ou login>" ` +
+            "dans cypress.env.json (compte sacrifiable déjà bloqué, jamais un compte partagé)."
+        );
+        this.skip();
+        return;
+      }
+
+      cy.env([target.persona.passwordEnvVar], { log: false }).then((secrets) => {
+        const password = secrets[target.persona.passwordEnvVar] || BLOCKED_ACCOUNT_PASSWORD;
+
+        new LoginPage()
+          .visit()
+          .usePhoneTab()
+          .setIdentifier(target.persona.login)
+          .setPassword(password)
+          .submit();
+
+        // Un compte bloqué ne doit jamais ouvrir de session.
+        cy.location("pathname", { timeout: 30000 }).should("eq", "/auth/login");
+        cy.get(s("app.authenticatedShell")).should("not.exist");
+
+        // Message exact relevé le 06/12/2026 sur +237658583333 : l'API renvoie
+        // l'état BLOCKED du compte (et non plus le simple compteur de tentatives).
+        cy.get(s("app.body"), { timeout: 120000 })
+          .should("contain.text", "État: BLOCKED")
+          .and(
+            "contain.text",
+            "Vous avez dépassé le nombre maximum de tentatives de connexion pour ce compte."
+          )
+          .and("contain.text", "Contactez le support pour plus de détails (1-833-833-3014).");
+      });
+    });
   });
 });

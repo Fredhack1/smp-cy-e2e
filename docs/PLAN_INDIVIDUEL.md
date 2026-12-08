@@ -5,7 +5,7 @@
 | Décision (29/11/2026) | On termine **le profil individuel** avant d'ouvrir les autres profils |
 | Persona principal | `individuel` — **un seul login** `+237688888881` pour le compte de **paiement** et le compte **bancaire** (✅ RN §1) |
 | Identifiant de repli | `lesline.youassi+88@afric.group` si le format téléphone pose problème (Email tab de `LoginPage`) |
-| Authentification | **`individuel` : simple, sans 2FA** (29/11/2026). **`individuel2FA` : compte dédié 2FA** (04/12/2026, `+237657042257`) pour AUTH-03/06 ; secret TOTP dans `TOTP_INDIVIDUEL_2FA`. AUTH-08 (désactivation) attend la règle métier, AUTH-09 un compte bloqué sacrifiable. |
+| Authentification | **`individuel` : simple, sans 2FA** (29/11/2026). **`individuel2FA` : compte dédié 2FA** (04/12/2026, `+237657042257`) pour AUTH-03/06 ; secret TOTP dans `TOTP_INDIVIDUEL_2FA` (✅ 06/12/2026). **`individuel2FASacrifice`** (`+237652523131`) pour AUTH-08 ; **`individuelBloque`** (`+237658583333`) pour AUTH-09. |
 | Référence globale | [`PLAN_DE_TESTS.md`](./PLAN_DE_TESTS.md) (matrice complète, mise en pause pour les autres personas) |
 | Données | [`DONNEES_A_FOURNIR.md`](./DONNEES_A_FOURNIR.md) — remplir d'abord la checklist « Individuel » |
 
@@ -19,7 +19,7 @@
 
 | Domaine (RN) | Fonctionnalités retenues |
 |---|---|
-| §1 Authentification | Connexion ✅, déconnexion ✅, compte bloqué. **`individuel` sans 2FA** ; **`individuel2FA`** couvre la connexion par code TOTP (AUTH-03) et le contrôle UX du switch (AUTH-06). Désactivation AUTH-08 en attente de règle métier ; AUTH-09 sur compte dédié uniquement |
+| §1 Authentification | Connexion ✅, déconnexion ✅, compte bloqué ✅ (AUTH-09), connexion 2FA ✅ (AUTH-03), contrôle UX du switch 2FA ✅ (AUTH-06), désactivation 2FA ✅ (AUTH-08). **`individuel` sans 2FA** ; **`individuel2FA`** (TOTP) ; **`individuel2FASacrifice`** pour la désactivation ; **`individuelBloque`** pour le compte bloqué |
 | §1 Comptes | Compte de paiement individuel ✅ et compte bancaire individuel ✅, **tous deux sous le même identifiant** ; la bascule entre les deux comptes est à tester dans la même session |
 | §2 Dashboard | Solde ✅, masquer/réafficher ⚠️/✅, commissions ✅, recharge ✅, plafond journalier ✅, historique 10 transactions ✅, actions rapides ✅ (dont « Ajouter un compte bancaire » ⚠️), services populaires ✅, top bénéficiaires ✅ |
 | §3 Navbar / profil / menus | Langue ✅, notifications ✅, affichage et modification photo / username / téléphone ✅, menu Dashboard ✅, Opérations ✅ |
@@ -46,12 +46,12 @@
 
 | Vague | Contenu (IDs de la matrice globale) | Données nécessaires | Sortie |
 |---|---|---|---|
-| **V1 — Auth individuelle** ✅ **terminée** | AUTH-01, AUTH-02, AUTH-04 rédigés et verts ; `AUTH-05` couverte par AUTH-01/02 ; **AUTH-03, AUTH-06 et AUTH-08 écrits et auto-skip tant que les données 2FA manquent** ; `AUTH-09` en `it.skip` justifié | A + E fournis ; compte 2FA `+237657042257` fourni le 04/12 | `auth/login.cy.js` : **3 passing, 4 pending** sans secret TOTP ; **5 passing, 2 pending** avec le secret (AUTH-08 reste gated) |
+| **V1 — Auth individuelle** ✅ **terminée** | AUTH-01 → AUTH-04 et AUTH-09 verts ; `AUTH-05` couverte par AUTH-01/02 ; **AUTH-03, AUTH-06 et AUTH-08 exécutés et verts le 06/12/2026** avec les secrets TOTP réels | A + E fournis ; comptes 2FA `+237657042257` (03/06) et `+237652523131` (08) ; compte bloqué `+237658583333` (09) | `auth/login.cy.js` : **7 passing, 0 pending** lors du run avec désactivation, puis **6 passing, 1 pending** (AUTH-08 regated : état 2FA consommé) |
 | **V2 — Dashboard & profil** ✅ **terminée** | DASH-01/02/03/04/06/07/08/09/10, PROF-01/02/03/04/05, USR-01/05, OPE-01, DOC-02 rédigés et verts ; 8 `it.skip` justifiés (DASH-05, HIST-01, mutation compte, KYC ignoré, DOC-03, SEC-02) | E relevé sur l'application ; devise XAF confirmée ; KYC ignoré par le métier | `dashboard.cy.js` **9 passing/2 pending**, `profile.cy.js` **7 passing/6 pending** sur Edge |
 | **V3 — Bénéficiaires & demandes** | BEN-01, BEN-02, BEN-05, BEN-06, FUND-01→03 ; `BEN-03`/`BEN-04` en `it.skip` | B (bénéficiaires, demandes), E (bénéficiaires/demandes), F8/F9 | `beneficiaries/**`, `transfers/funds.cy.js` verts |
 | **V4 — Transactions locales** | RECH-01→08, SEND-01→07, WDR-01→03 ; `INTL-*`, `CARD-*` en `it.skip` | B (OM/MoMo/banque, agent retrait, wallet, flotte), C/D (frais, limites, statuts, messages), E (formulaires), F5/F12 | `transfers/**` vert |
 | **V5 — Paiement institutionnel** | INST-01→07 (une boucle sur `institutional.json`) | C (7 guichets), D (frais + libellé reçu), E (guichets/reçu), F7 | `payments/institutional.cy.js` vert |
-| **V6 — Clôture des attentes** | Tous les `it.skip` du périmètre avec ticket : DOC-03, BEN-03/04, HIST-01, INTL-*, CARD-*, LOY-*, AUTH-08 si non livrée | Références ticket / statut RN | Périmètre individuel « clos » |
+| **V6 — Clôture des attentes** | Tous les `it.skip` du périmètre avec ticket : DOC-03, BEN-03/04, HIST-01, INTL-*, CARD-*, LOY-* | Références ticket / statut RN | Périmètre individuel « clos » |
 | **V7 — Bascule paiement ↔ bancaire** | AUTH-05 (même login, 2 comptes), DASH-09 (action « Ajouter un compte bancaire » absente côté bancaire), PROF-07 si pertinent | Sélecteur du changement de compte (E) ; aucun nouveau login | Après V1→V6, même persona |
 
 ---
@@ -60,7 +60,8 @@
 
 1. ✅ **Compte** : `+237688888881`, mot de passe dans `cypress.env.json` → `PWD_INDIVIDUEL` ; identifiant de repli `lesline.youassi+88@afric.group`.
 2. ✅ **Compte 2FA dédié** (04/12/2026) : `+237657042257`, même mot de passe `PWD_INDIVIDUEL`. Page `/auth/otp/check` relevée (6 cases, bouton `Continuer`, compte à rebours).
-3. ⏳ **Secret TOTP base32** : à renseigner dans `TOTP_INDIVIDUEL_2FA` pour activer AUTH-03/06. La génération RFC 6238 est prête (`cypress/support/totp.js`, tâche `cy.task('totp')`).
+3. ✅ **Secret TOTP base32** (06/12/2026) : `TOTP_INDIVIDUEL_2FA` renseigné → AUTH-03/06 verts. Validation préalable : décodage base32 (32 caractères → 20 octets) et génération d'un code à 6 chiffres.
+4. ✅ **Compte 2FA sacrifiable** (06/12/2026) : `+237652523131`, secret dans `TOTP_INDIVIDUEL_2FA_DEACTIVATION`, `RUN_2FA_DEACTIVATION="true"` et `PERSONA_2FA_DEACTIVATION="+237652523131"` → AUTH-08 vert. **Le 2FA de ce compte est désormais désactivé** : le rejouer exige un ré-enrôlement et un nouveau secret.
 4. ✅ **Format téléphone** : `+237…` ; bascule automatique vers l'onglet Email si le login contient `@`.
 5. ✅ **Sélecteur relevé** : coquille authentifiée `app-dashboard-layout` (`app.authenticatedShell` dans `selectors.json`).
 6. ⚠️ **À surveiller** : compte déjà bloqué par le passé après trop de tentatives ; limiter les essais de connexion. AUTH-09 exige un compte sacrifiable, jamais les comptes partagés.
@@ -69,8 +70,10 @@ Données reçues le 29/11/2026 (compte, mot de passe, mode simple, identifiant e
 
 ```powershell
 & "C:\Program Files\nodejs\node.exe" "node_modules/cypress/bin/cypress" run --browser edge --spec "cypress/e2e/auth/login.cy.js"
-# Résultat sans secret TOTP : 3 passing, 4 pending (AUTH-03/06 en attente, AUTH-08/09 skip)
-# Résultat avec TOTP_INDIVIDUEL_2FA : 5 passing, 2 pending (AUTH-08/09)
+# Run du 06/12/2026 avec RUN_2FA_DEACTIVATION="true" : 7 passing, 0 pending, 0 failing
+# Ensuite RUN_2FA_DEACTIVATION repassé à "false" (état 2FA du compte sacrifiable consommé) :
+# 6 passing, 1 pending (AUTH-08 en attente d'un ré-enrôlement 2FA)
+# AUTH-08 ne doit être réactivé qu'après avoir ré-enrôlé le 2FA sur +237652523131
 ```
 
 ### Découvertes V1 (à garder en tête pour V2)
@@ -85,9 +88,9 @@ Données reçues le 29/11/2026 (compte, mot de passe, mode simple, identifiant e
 - **Compte 2FA dédié** : `+237657042257` (mot de passe = `PWD_INDIVIDUEL`) → page `/auth/otp/check`. Le formulaire contient **6 cases** `input.afric-otp-input-box` (la 1re a l'id `otp-form-code`), un bouton `Continuer` désactivé tant que le code est incomplet, un compte à rebours `[data-testid='totp-countdown']` et un lien `Récupérer` (`a.otp-resend-link`).
 - **Génération du code** : TOTP RFC 6238 (SHA-1, 6 chiffres, 30 s) implémenté sans dépendance dans `cypress/support/totp.js`, exposé par `cy.task('totp', { secret })`. Le code est généré **au moment de la saisie** pour éviter d'expirer pendant le chargement.
 - **Switch 2FA** (profil → onglet Sécurité) : `input[role='switch'][aria-label='Vérification 2FA']`, `aria-checked` reflète l'état ; le libellé est dans `.afric-choice-label` (vide sur un compte sans 2FA).
-- **Blocage restant** : le **secret base32** n'est pas encore fourni. AUTH-03 et AUTH-06 s'activent automatiquement dès qu'il est présent dans `TOTP_INDIVIDUEL_2FA` ; sinon ils sont `pending` avec un message explicite (pas des tests silencieux).
-- **AUTH-08** : la RN ne donne aucun statut ni parcours de désactivation → reste `it.skip` (règle projet : pas d'attendu inventé).
-- **AUTH-09** : nécessite un compte **déjà bloqué et sacrifiable** ; ne jamais provoquer le blocage sur `individuel` ou `individuel2FA`.
+- **Secrets TOTP reçus le 06/12/2026** : `TOTP_INDIVIDUEL_2FA` et `TOTP_INDIVIDUEL_2FA_DEACTIVATION` (base32 valide, 32 caractères → 20 octets). AUTH-03, AUTH-06 et AUTH-08 sont donc **exécutés et verts** : 7 passing, 0 pending sur `auth/login.cy.js`. Le code est toujours généré au moment de la saisie ; si un run échoue sur un code refusé, vérifier l'heure système (dérive > 30 s) avant de suspecter le secret.
+- **AUTH-08** : parcours et message de désactivation relevés dans le bundle (`chunk-profile.js` / i18n) : dialogue « Vérification 2FA » avec statut « Actif », saisie du TOTP, message « L'authentification à deux facteurs a été désactivée. », switch remis à l'arrêt. **Joué et vert le 06/12/2026** sur `+237652523131`. La spec reste **gated** (`RUN_2FA_DEACTIVATION="true"` + persona sacrifiable désignée par `PERSONA_2FA_DEACTIVATION`, nom de persona **ou** login) car elle consomme l'état 2FA : jamais sur `individuel2FA` sans ré-enrôlement. Après le run, `+237652523131` n'a plus de 2FA.
+- **AUTH-09** : compte sacrifiable `+237658583333` (fourni le 06/12/2026) bloqué par épuisement des tentatives. Réponse API relevée aux tentatives suivantes : « Vous n'êtes pas actuellement activé. État: BLOCKED, Raison: Vous avez dépassé le nombre maximum de tentatives de connexion pour ce compte.. Contactez le support pour plus de détails (1-833-833-3014). » Le contrôle de blocage est fait **avant** la validation du mot de passe ; la spec vérifie l'absence de session, le maintien sur `/auth/login` et l'état BLOCKED. Persona désignée par `PERSONA_BLOQUE` ; ne jamais rejouer un déblocage.
 - **UX AUTH-06** : la RN signale que le switch affiche « désactivé » quand le 2FA est actif. La spec vérifie `aria-checked=true` **et** que le libellé n'annonce pas un état désactivé ; elle détectera donc la régression tant que le correctif UX n'est pas livré.
 
 ### Découvertes V2

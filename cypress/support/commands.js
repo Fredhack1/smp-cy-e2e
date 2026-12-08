@@ -86,8 +86,8 @@ Cypress.Commands.add("loginAs", (personaName, options = {}) => {
           validate: validate
             ? () => {
                 cy.visit("/dashboard");
-                cy.location("pathname", { timeout: 30000 }).should("match", /^\/dashboard(\/|$)/);
-                cy.get(s("app.authenticatedShell"), { timeout: 30000 }).should("be.visible");
+                cy.location("pathname", { timeout: 120000 }).should("match", /^\/dashboard(\/|$)/);
+                cy.get(s("app.authenticatedShell"), { timeout: 120000 }).should("be.visible");
               }
             : undefined,
         }

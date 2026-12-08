@@ -16,6 +16,20 @@
 3. **Règles de parcours et sélecteurs** → répondre aux sections **E** et **F** ci-dessous, ou compléter directement `cypress/support/selectors.json`.
 4. Si certaines données ne doivent pas être versionnées, ajoutez les fichiers concernés à `.gitignore` et dites-le-moi : je les lirai en local uniquement.
 
+### Cas particulier : secret TOTP (base32)
+
+Le secret attendu est celui de l'application d'authentification (Google Authenticator, Authy, 1Password…), **pas** un code à 6 chiffres.
+
+- **Où le trouver** : lors de l'activation du 2FA, l'application affiche souvent un lien `otpauth://totp/...?secret=XXXX` ou permet d'« exporter » / « transférer » le compte. Le paramètre `secret=` est la valeur base32 à coller (`A–Z`, `2–7`, généralement 16, 32 ou 52 caractères).
+- **Si l'accès est perdu** : ré-enrôler le 2FA sur le compte (désactiver puis réactiver) et conserver le nouveau secret ; l'ancien ne fonctionnera plus.
+- **Vérification côté projet** (sans jamais afficher le secret) :
+
+```powershell
+& "C:\Program Files\nodejs\node.exe" -e "const {generateTotp,decodeBase32}=require('./cypress/support/totp');const s=require('./cypress.env.json').TOTP_INDIVIDUEL_2FA;console.log('octets', decodeBase32(s).length, 'code', generateTotp(s))"
+```
+
+Si le code produit est accepté par l'application, le secret est le bon. Un base32 valide donne un nombre d'octets entier (10/20/32) ; sinon la commande signale le caractère fautif.
+
 ---
 
 ## Bloc A — Identifiants et secrets (`cypress.env.json`)
@@ -24,7 +38,7 @@
 |---|---|---|---|
 | `loginPhone` / `loginPassword` | P0 | Compte de repli `cy.loginAs()` tant que `accounts.json` n'existe pas (déjà présents, à confirmer) | ☐ |
 | `PWD_INDIVIDUEL` | P0 | Persona `individuel` (dashboard, transferts) — **même mot de passe pour `individuel2FA`** | ☑ |
-| `TOTP_INDIVIDUEL_2FA` | P0 si 2FA | **Secret TOTP base32** du compte `+237657042257` (AUTH-03/06). Pas un code à 6 chiffres : le secret reste dans `cypress.env.json` | ☐ |
+| `TOTP_INDIVIDUEL_2FA` | P0 si 2FA | **Secret TOTP base32** du compte `+237657042257` (AUTH-03/06). Pas un code à 6 chiffres : le secret reste dans `cypress.env.json` | ☑ |
 | `PWD_ENTREPRISE` | P0 | Persona `entreprise` (bascule entreprise/agences) | ☐ |
 | `PWD_BANCAIRE` | P0 | Persona `bancaire` (test « Ajouter un compte bancaire » absent) | ☐ |
 | `PWD_AGENT_SIMPLE` | P1 | Persona `agentSimple` (dépôt, collecte, UBA, QR) | ☐ |
@@ -150,9 +164,9 @@ Réponse courte par question suffit ; elle sera recopiée dans les specs et les 
 
 | # | Question | Réponse |
 |---|---|---|
-| F1 | 2FA client : TOTP ou code SMS ? Un secret TOTP de test ou un code fixe existe-t-il ? | **TOTP** (application d'authentification, page `/auth/otp/check`). Compte 2FA fourni : `+237657042257`. **Secret base32 à renseigner dans `TOTP_INDIVIDUEL_2FA`** ; sinon AUTH-03/06 restent en attente. |
+| F1 | 2FA client : TOTP ou code SMS ? Un secret TOTP de test ou un code fixe existe-t-il ? | **TOTP** (application d'authentification, page `/auth/otp/check`). Compte 2FA fourni : `+237657042257`. **Secret base32 reçu le 06/12/2026** dans `TOTP_INDIVIDUEL_2FA` → AUTH-03/06 verts. |
 | F2 | 2FA admin : le parcours est-il prévu identique au client ? Correctif planifié ? | |
-| F3 | Désactivation 2FA : parcours et message de confirmation exacts ? | **Non spécifié dans la RN** → AUTH-08 reste `it.skip` jusqu'à réponse métier. |
+| F3 | Désactivation 2FA : parcours et message de confirmation exacts ? | **Relevé dans le bundle de l'application** : profil → Sécurité → interrupteur 2FA → dialogue « Vérification 2FA » (statut « Actif ») → saisie du code TOTP → message « L'authentification à deux facteurs a été désactivée. » et interrupteur remis à l'arrêt. **Confirmé sur l'application le 06/12/2026** (AUTH-08 vert sur `+237652523131`). La spec reste **gated** par `RUN_2FA_DEACTIVATION="true"` + `PERSONA_2FA_DEACTIVATION` car la désactivation consomme l'état 2FA du compte. |
 | F4 | Connexion téléphone : format exact accepté et pays par défaut du composant ? | |
 | F5 | Y a-t-il un OTP sur les opérations (envoi, retrait, paiement) ? Code de test ? Durée de validité ? | |
 | F6 | Matrice des permissions : qui peut ajouter un compte bancaire, faire un retrait, enrôler une entreprise ? | |
@@ -186,12 +200,13 @@ Réponse courte par question suffit ; elle sera recopiée dans les specs et les 
 - [x] `PWD_INDIVIDUEL` renseigné dans `cypress.env.json` ; `loginEmail` de repli : `lesline.youassi+88@afric.group`.
 - [x] Connexion **simple sans 2FA** sur `individuel`.
 - [x] **Compte 2FA dédié** `+237657042257` (même mot de passe `PWD_INDIVIDUEL`), page OTP `/auth/otp/check` relevée : 6 cases `input.afric-otp-input-box`, bouton `Continuer`, compte à rebours `[data-testid='totp-countdown']`.
-- [ ] **Secret TOTP base32** dans `TOTP_INDIVIDUEL_2FA` : sans lui, AUTH-03 et AUTH-06 restent en attente (auto-skip). La génération TOTP (RFC 6238) est déjà implémentée dans `cypress/support/totp.js` + tâche `cy.task('totp')`.
+- [x] **Secret TOTP base32** dans `TOTP_INDIVIDUEL_2FA` (reçu le 06/12/2026, base32 valide 32 caractères → 20 octets) : AUTH-03 et AUTH-06 sont verts. La génération TOTP (RFC 6238) est implémentée dans `cypress/support/totp.js` + tâche `cy.task('totp')`.
 - [x] Format téléphone `+237…` confirmé ; repli automatique sur l'onglet Email si `@` (F4).
 - [x] `app.authenticatedShell` relevé : `app-dashboard-layout` (avec sidebar, balance, quick actions, logout, profil) — voir `selectors.json`.
 - [x] Compte non bloqué : 3 connexions réussies lors du run V1 (AUTH-01, AUTH-02, AUTH-04).
-- [ ] **F3** : parcours de désactivation 2FA + message (bloque AUTH-08).
-- [ ] **Compte sacrifiable bloqué** pour AUTH-09 (ne jamais bloquer les comptes partagés).
+- [x] **F3** : parcours et message de désactivation relevés dans le bundle (`DASHBOARD.TWO_FA_SETUP.DISABLE_SUCCESS` = « L'authentification à deux facteurs a été désactivée. »).
+- [x] **Compte 2FA sacrifiable** `+237652523131` (fourni le 06/12/2026, même mot de passe, 2FA confirmé actif), secret dans `TOTP_INDIVIDUEL_2FA_DEACTIVATION`, `RUN_2FA_DEACTIVATION="true"`, `PERSONA_2FA_DEACTIVATION="+237652523131"` → **AUTH-08 vert**. ⚠️ Le 2FA de ce compte est maintenant **désactivé** : rejouer AUTH-08 exige un ré-enrôlement et un nouveau secret. Ne pas jouer la désactivation sur `+237657042257` (compte des AUTH-03/06).
+- [x] **Compte sacrifiable bloqué** pour AUTH-09 : `+237658583333` (bloqué le 06/12/2026). Réponse assertée : `État: BLOCKED` + raison « nombre maximum de tentatives » + support `1-833-833-3014` ; persona désignée par `PERSONA_BLOQUE`. Ne jamais le débloquer pour rejouer le scénario.
 
 ### V2 — dashboard et profil (terminée le 29/11/2026)
 

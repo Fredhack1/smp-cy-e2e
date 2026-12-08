@@ -31,6 +31,36 @@
       "knownLocked": false,
       "notes": "Compte dédié à la connexion 2FA (TOTP). Même mot de passe que l'individuel ; secret base32 dans cypress.env.json."
     },
+    "individuel2FASacrifice": {
+      "role": "client",
+      "accountType": "payment",
+      "holder": "individual",
+      "login": "+2376XXXXXXXX",
+      "passwordEnvVar": "PWD_INDIVIDUEL",
+      "totpEnvVar": "TOTP_INDIVIDUEL_2FA_DEACTIVATION",
+      "authMode": "2fa",
+      "company": null,
+      "agencies": [],
+      "initialBalance": null,
+      "dailyLimit": null,
+      "knownLocked": false,
+      "notes": "Optionnel : compte 2FA sacrifiable pour AUTH-08 (désactivation). Déclarer son nom ou son login dans PERSONA_2FA_DEACTIVATION et passer RUN_2FA_DEACTIVATION=true."
+    },
+    "individuelBloque": {
+      "role": "client",
+      "accountType": "payment",
+      "holder": "individual",
+      "login": "+2376XXXXXXXX",
+      "passwordEnvVar": "PWD_BLOQUE",
+      "totpEnvVar": null,
+      "authMode": "simple",
+      "company": null,
+      "agencies": [],
+      "initialBalance": null,
+      "dailyLimit": null,
+      "knownLocked": true,
+      "notes": "Compte sacrifiable déjà bloqué pour AUTH-09. Déclarer son nom ou son login dans PERSONA_BLOQUE. Ne jamais le débloquer pour rejouer le scénario."
+    },
     "entreprise": {
       "role": "client",
       "accountType": "payment",
